@@ -1,4 +1,4 @@
-// PRONTEZZA AL LANCIO — usato da index.html e text.html
+// PRONTEZZA AL LANCIO — usato da index.html
 // Cinque domande sui fatti, poste dopo le dieci sulle motivazioni.
 // Le risposte vanno dalla meno pronta alla più pronta e valgono 0, 1, 2 e 3 punti:
 // se le modifichi, mantieni quest'ordine.
