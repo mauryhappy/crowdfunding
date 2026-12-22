@@ -94,9 +94,16 @@
   .ai-body{font-size:15px;line-height:1.8;color:var(--slate);font-weight:300;}
   .ai-body p{margin-bottom:14px;}
   .ai-body p:last-child{margin-bottom:0;}
+  .invito-section{padding:40px;background:var(--mist);margin-bottom:48px;}
+  .invito-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--rust);margin-bottom:16px;}
+  .invito-title{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:14px;}
+  .invito-text{font-size:15px;line-height:1.8;color:var(--slate);margin-bottom:28px;}
+  .invito-section .btn-start{text-decoration:none;}
+  .invito-alt{font-size:13px;line-height:1.7;color:var(--slate);margin-top:20px;overflow-wrap:anywhere;}
+  .btn-copia{background:none;border:none;padding:0;font:inherit;color:var(--rust);text-decoration:underline;cursor:pointer;}
   .btn-restart{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;padding:16px 32px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:all 0.3s ease;}
   .btn-restart:hover{background:var(--ink);color:var(--paper);}
-  @media(max-width:600px){.cover-ornament{display:none;}.primary-card{padding:32px 24px;}.blindspot-section,.combo-section,.ai-section,.readiness-section{padding:28px 20px;}}
+  @media(max-width:600px){.cover-ornament{display:none;}.primary-card{padding:32px 24px;}.blindspot-section,.combo-section,.ai-section,.readiness-section,.invito-section{padding:28px 20px;}}
 </style>
 </head>
 <body>
@@ -127,6 +134,7 @@
 
 <script src="prontezza.js"></script>
 <script src="analisi.js"></script>
+<script src="contatto.js"></script>
 <script>
 const MOTIVES={
   V:{name:"Visione",symbol:"◈",desc:"Lanci una campagna perché hai qualcosa da dire al mondo — un'idea, un progetto, un cambiamento. Il finanziamento è un mezzo; ciò che ti muove è la necessità di portare all'esistenza qualcosa che ancora non c'è.",blindspot:"Rischi di sottovalutare la comunicazione verso chi non condivide già la tua visione. Non basta che l'idea sia buona — devi renderla comprensibile a chi non è ancora dentro."},
@@ -258,6 +266,7 @@ function showResults(){
     '<div class="blindspot-section"><div class="blindspot-label">Punto cieco</div><h3 class="blindspot-title">Il lato nascosto di «'+pm.name+'»</h3><p class="blindspot-text">'+pm.blindspot+'</p></div>'+
     buildReadiness(answers)+buildCombo(sorted,total)+
     '<div class="ai-section"><div class="ai-label">Analisi</div><h3 class="ai-title">Una lettura del tuo profilo</h3><div class="ai-body">'+buildAnalisi(sorted,calcReadiness(answers))+'</div></div>'+
+    buildInvito(datiInvito(sorted,calcReadiness(answers)))+
     '<button class="btn-restart" onclick="restart()">← Rifai il test</button>';
   setTimeout(()=>{document.querySelectorAll('.motive-bar-fill,.readiness-bar-fill').forEach(b=>{b.style.width=b.dataset.width+'%';});},200);
   window.scrollTo({top:0,behavior:'smooth'});
@@ -265,6 +274,12 @@ function showResults(){
 
 function buildAnalisi(sorted,readiness){
   return componiAnalisi(sorted[0][0],sorted[1][0],readiness.fase.tag).map(p=>'<p>'+p+'</p>').join('');
+}
+
+function datiInvito(sorted,r){
+  const a=sorted[0][0], b=sorted[1][0];
+  const combo=COMBOS[a+'+'+b]||COMBOS[b+'+'+a];
+  return {profilo:combo.title,motori:MOTIVES[a].name+' e '+MOTIVES[b].name,punteggio:r.score,fase:r.fase.tag,debole:r.debole&&r.debole.area};
 }
 
 function restart(){
