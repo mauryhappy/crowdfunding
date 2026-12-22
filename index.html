@@ -12,20 +12,8 @@
   body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:1000;opacity:0.6;}
   .container{max-width:720px;margin:0 auto;padding:0 24px;}
 
-  /* LOGIN */
-  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;}
-  .login-box{max-width:400px;width:100%;padding:0 24px;}
-  .login-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--rust);margin-bottom:24px;}
-  .login-title{font-family:'Playfair Display',serif;font-size:36px;line-height:1.1;margin-bottom:32px;}
-  .login-title em{font-style:italic;color:var(--rust);}
-  input[type="password"]{width:100%;padding:16px;border:1px solid var(--mist);background:transparent;font-family:'DM Mono',monospace;font-size:14px;color:var(--ink);outline:none;margin-bottom:12px;transition:border-color 0.2s;}
-  input[type="password"]:focus{border-color:var(--rust);}
-  .btn-login{width:100%;padding:16px;background:var(--ink);color:var(--paper);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;border:none;cursor:pointer;transition:background 0.3s;}
-  .btn-login:hover{background:var(--rust);}
-  .login-error{font-family:'DM Mono',monospace;font-size:11px;color:var(--rust);margin-top:12px;display:none;}
-
   /* COVER */
-  #cover{display:none;min-height:100vh;flex-direction:column;justify-content:center;padding:60px 0;position:relative;}
+  #cover{display:flex;min-height:100vh;flex-direction:column;justify-content:center;padding:60px 0;position:relative;}
   .cover-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--rust);margin-bottom:40px;}
   .cover-title{font-family:'Playfair Display',serif;font-size:clamp(48px,8vw,84px);line-height:1.0;margin-bottom:8px;}
   .cover-title em{font-style:italic;color:var(--rust);}
@@ -113,17 +101,6 @@
 </head>
 <body>
 
-<!-- LOGIN -->
-<div id="login">
-  <div class="login-box">
-    <div class="login-label">Accesso riservato</div>
-    <h1 class="login-title">Anatomia<br>del <em>Lancio</em></h1>
-    <input type="password" id="pwd" placeholder="Inserisci la password…" onkeydown="if(event.key==='Enter') checkLogin()">
-    <button class="btn-login" onclick="checkLogin()">→ Entra</button>
-    <div class="login-error" id="loginErr">Password non corretta.</div>
-  </div>
-</div>
-
 <!-- COVER -->
 <div id="cover">
   <div class="container">
@@ -151,18 +128,6 @@
 <script src="prontezza.js"></script>
 <script src="analisi.js"></script>
 <script>
-// ← CAMBIA QUESTA PASSWORD
-const PASSWORD = 'ilmiolancio2025';
-
-function checkLogin() {
-  if (document.getElementById('pwd').value === PASSWORD) {
-    document.getElementById('login').style.display = 'none';
-    document.getElementById('cover').style.display = 'flex';
-  } else {
-    document.getElementById('loginErr').style.display = 'block';
-  }
-}
-
 const MOTIVES={
   V:{name:"Visione",symbol:"◈",desc:"Lanci una campagna perché hai qualcosa da dire al mondo — un'idea, un progetto, un cambiamento. Il finanziamento è un mezzo; ciò che ti muove è la necessità di portare all'esistenza qualcosa che ancora non c'è.",blindspot:"Rischi di sottovalutare la comunicazione verso chi non condivide già la tua visione. Non basta che l'idea sia buona — devi renderla comprensibile a chi non è ancora dentro."},
   R:{name:"Riconoscimento",symbol:"◆",desc:"Vuoi che il tuo lavoro venga visto, valutato, confermato. Il crowdfunding per te è anche un atto di legittimazione — il pubblico che finanzia dice: 'quello che fai conta'. Questo ti dà energia.",blindspot:"Se il riconoscimento è il motore principale, un lancio lento può colpirti duramente. Preparati emotivamente ai numeri bassi nelle prime ore — fanno parte del processo."},
