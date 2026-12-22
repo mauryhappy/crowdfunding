@@ -1,4 +1,4 @@
-// TESTI DELL'ANALISI FINALE — usati da index.html e text.html
+// TESTI DELL'ANALISI FINALE — usati da index.html
 // L'analisi è fatta di tre paragrafi:
 //   1. rivela   → cosa dice la combinazione dei due motori principali
 //   2. tensione → il rischio da tenere d'occhio
