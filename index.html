@@ -278,8 +278,8 @@ function buildReadiness(ans){
 
 function buildCombo(sorted,total){
   if(sorted.length<2) return '';
-  const key=[sorted[0][0],sorted[1][0]].sort().join('+');
-  const combo=COMBOS[key]; if(!combo)return '';
+  const a=sorted[0][0], b=sorted[1][0];
+  const combo=COMBOS[a+'+'+b]||COMBOS[b+'+'+a]; if(!combo)return '';
   const p1=total>0?Math.round(sorted[0][1]/total*100):0;
   const p2=total>0?Math.round(sorted[1][1]/total*100):0;
   return '<div class="combo-section"><div class="combo-label">Combinazione dei top 2 motori</div><h3 class="combo-title">'+combo.title+'</h3><p style="font-family:\'DM Mono\',monospace;font-size:10px;letter-spacing:0.1em;color:var(--gold);margin-bottom:14px">'+MOTIVES[sorted[0][0]].symbol+' '+MOTIVES[sorted[0][0]].name+' '+p1+'% &nbsp;+&nbsp; '+MOTIVES[sorted[1][0]].symbol+' '+MOTIVES[sorted[1][0]].name+' '+p2+'%</p><p class="combo-text">'+combo.text+'</p></div>';
