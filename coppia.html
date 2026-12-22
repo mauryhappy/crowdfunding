@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Anatomia del Lancio — In coppia</title>
+<meta name="robots" content="noindex">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#1a1612;--paper:#f5f0e8;--rust:#b5451b;--gold:#c9962a;--sage:#5a6e52;--slate:#3d4a5c;--mist:#e8e2d5; }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;min-height:100vh;overflow-x:hidden;}
+  body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");pointer-events:none;z-index:1000;opacity:0.6;}
+  .container{max-width:720px;margin:0 auto;padding:0 24px;}
+
+  /* COVER */
+  #cover{display:flex;min-height:100vh;flex-direction:column;justify-content:center;padding:60px 0;position:relative;}
+  .cover-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--rust);margin-bottom:40px;}
+  .cover-title{font-family:'Playfair Display',serif;font-size:clamp(48px,8vw,84px);line-height:1.0;margin-bottom:8px;}
+  .cover-title em{font-style:italic;color:var(--rust);}
+  .cover-subtitle{font-family:'DM Mono',monospace;font-size:12px;letter-spacing:0.15em;color:var(--slate);margin-bottom:48px;padding-top:16px;border-top:1px solid var(--mist);}
+  .cover-body{font-size:16px;line-height:1.75;color:var(--slate);max-width:500px;margin-bottom:56px;font-weight:300;}
+  .cover-body strong{color:var(--ink);font-weight:500;}
+  .btn-start{display:inline-flex;align-items:center;gap:12px;background:var(--ink);color:var(--paper);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;padding:18px 36px;border:none;cursor:pointer;transition:all 0.3s ease;position:relative;overflow:hidden;}
+  .btn-start::after{content:'';position:absolute;inset:0;background:var(--rust);transform:translateX(-100%);transition:transform 0.4s ease;z-index:0;}
+  .btn-start:hover::after{transform:translateX(0);}
+  .btn-start span{position:relative;z-index:1;}
+  .cover-ornament{position:absolute;right:-40px;top:50%;transform:translateY(-50%);font-family:'Playfair Display',serif;font-size:320px;color:rgba(181,69,27,0.04);line-height:1;pointer-events:none;user-select:none;}
+
+  /* QUIZ */
+  #quiz{display:none;padding:60px 0 100px;}
+  .progress-bar{position:fixed;top:0;left:0;height:3px;background:var(--rust);transition:width 0.6s ease;z-index:100;}
+  .q-counter{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.3em;color:var(--rust);margin-bottom:48px;display:flex;align-items:center;gap:12px;}
+  .q-counter-line{flex:1;height:1px;background:var(--mist);}
+  .question-block{display:none;animation:fadeUp 0.5s ease forwards;}
+  .question-block.active{display:block;}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}
+  .q-category{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+  .q-text{font-family:'Playfair Display',serif;font-size:clamp(22px,4vw,34px);line-height:1.3;color:var(--ink);margin-bottom:40px;}
+  .options{display:flex;flex-direction:column;gap:12px;}
+  .option{display:flex;align-items:flex-start;gap:16px;padding:20px 24px;border:1px solid var(--mist);cursor:pointer;transition:all 0.25s ease;background:transparent;text-align:left;font-family:'DM Sans',sans-serif;position:relative;overflow:hidden;}
+  .option::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--rust);transform:scaleY(0);transition:transform 0.25s ease;}
+  .option:hover{border-color:var(--rust);background:rgba(181,69,27,0.03);}
+  .option:hover::before,.option.selected::before{transform:scaleY(1);}
+  .option.selected{border-color:var(--rust);background:rgba(181,69,27,0.06);}
+  .opt-letter{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.1em;color:var(--rust);margin-top:3px;flex-shrink:0;}
+  .opt-text{font-size:15px;line-height:1.55;color:var(--slate);font-weight:300;}
+  .q-nav{display:flex;justify-content:space-between;align-items:center;margin-top:48px;padding-top:32px;border-top:1px solid var(--mist);}
+  .btn-nav{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;padding:12px 24px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:all 0.25s ease;}
+  .btn-nav:hover{background:var(--ink);color:var(--paper);}
+  .btn-nav:disabled{opacity:0.3;pointer-events:none;}
+  .btn-next{background:var(--ink);color:var(--paper);border:1px solid var(--ink);}
+  .btn-next:hover{background:var(--rust);border-color:var(--rust);}
+
+  /* RESULTS */
+  #results{display:none;padding:80px 0 120px;animation:fadeUp 0.8s ease forwards;}
+  .result-label{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.3em;text-transform:uppercase;color:var(--rust);margin-bottom:24px;}
+  .result-title{font-family:'Playfair Display',serif;font-size:clamp(36px,5vw,54px);line-height:1.1;margin-bottom:24px;}
+  .result-intro{font-size:16px;line-height:1.75;color:var(--slate);font-weight:300;max-width:560px;border-left:3px solid var(--rust);padding-left:24px;margin-bottom:64px;}
+  .primary-card{background:var(--ink);color:var(--paper);padding:48px;margin:0 0 48px;position:relative;overflow:hidden;}
+  .primary-card::after{content:attr(data-symbol);position:absolute;right:24px;bottom:-20px;font-family:'Playfair Display',serif;font-size:160px;color:rgba(245,240,232,0.05);line-height:1;pointer-events:none;}
+  .primary-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+  .primary-name{font-family:'Playfair Display',serif;font-size:40px;color:var(--paper);margin-bottom:20px;line-height:1;}
+  .primary-text{font-size:15px;line-height:1.75;color:rgba(245,240,232,0.75);font-weight:300;max-width:480px;}
+  .motive-map{margin:0 0 48px;}
+  .motive-item{margin-bottom:32px;padding-bottom:32px;border-bottom:1px solid var(--mist);}
+  .motive-item:last-child{border-bottom:none;}
+  .motive-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px;}
+  .motive-name{font-family:'Playfair Display',serif;font-size:18px;color:var(--ink);}
+  .motive-score{font-family:'DM Mono',monospace;font-size:11px;color:var(--rust);letter-spacing:0.1em;}
+  .motive-bar-bg{height:4px;background:var(--mist);margin-bottom:12px;overflow:hidden;}
+  .motive-bar-fill{height:100%;background:var(--rust);width:0;transition:width 1.2s cubic-bezier(0.16,1,0.3,1);}
+  .motive-desc{font-size:14px;line-height:1.65;color:var(--slate);font-weight:300;}
+  .blindspot-section{padding:40px;border:1px solid var(--mist);margin-bottom:48px;}
+  .blindspot-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--sage);margin-bottom:16px;}
+  .blindspot-title{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:12px;}
+  .blindspot-text{font-size:14px;line-height:1.7;color:var(--slate);font-weight:300;}
+  .readiness-section{padding:40px;border:1px solid var(--slate);margin-bottom:48px;background:rgba(61,74,92,0.03);}
+  .readiness-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--slate);margin-bottom:16px;}
+  .readiness-score{font-family:'Playfair Display',serif;font-size:72px;line-height:1;color:var(--ink);margin-bottom:4px;}
+  .readiness-score span{font-size:28px;color:var(--slate);}
+  .readiness-tag{font-family:'DM Mono',monospace;font-size:11px;letter-spacing:0.15em;color:var(--rust);margin-bottom:16px;}
+  .readiness-bar-bg{height:4px;background:var(--mist);margin-bottom:20px;overflow:hidden;}
+  .readiness-bar-fill{height:100%;background:var(--slate);width:0;transition:width 1.2s cubic-bezier(0.16,1,0.3,1);}
+  .readiness-text+.readiness-text{margin-top:14px;}
+  .readiness-text strong{color:var(--ink);font-weight:500;}
+  .readiness-text{font-size:14px;line-height:1.7;color:var(--slate);font-weight:300;}
+  .combo-section{padding:40px;border:1px solid var(--gold);margin-bottom:48px;background:rgba(201,150,42,0.03);}
+  .combo-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;}
+  .combo-title{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:12px;}
+  .combo-text{font-size:14px;line-height:1.7;color:var(--slate);font-weight:300;}
+  .ai-section{padding:40px;border:1px solid var(--rust);margin-bottom:48px;background:rgba(181,69,27,0.02);}
+  .ai-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--rust);margin-bottom:16px;}
+  .ai-title{font-family:'Playfair Display',serif;font-size:22px;margin-bottom:20px;}
+  .ai-body{font-size:15px;line-height:1.8;color:var(--slate);font-weight:300;}
+  .ai-body p{margin-bottom:14px;}
+  .ai-body p:last-child{margin-bottom:0;}
+  .invito-section{padding:40px;background:var(--mist);margin-bottom:48px;}
+  .invito-label{font-family:'DM Mono',monospace;font-size:9px;letter-spacing:0.4em;text-transform:uppercase;color:var(--rust);margin-bottom:16px;}
+  .invito-title{font-family:'Playfair Display',serif;font-size:26px;margin-bottom:14px;}
+  .invito-text{font-size:15px;line-height:1.8;color:var(--slate);margin-bottom:28px;}
+  .invito-section .btn-start{text-decoration:none;}
+  .invito-alt{font-size:13px;line-height:1.7;color:var(--slate);margin-top:20px;overflow-wrap:anywhere;}
+  .coppia-nome{display:block;width:100%;max-width:320px;padding:14px;margin:8px 0 20px;border:1px solid var(--slate);background:var(--paper);font-family:'DM Sans',sans-serif;font-size:16px;color:var(--ink);}
+  .btn-copia{background:none;border:none;padding:0;font:inherit;color:var(--rust);text-decoration:underline;cursor:pointer;}
+  .btn-restart{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;padding:16px 32px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:all 0.3s ease;}
+  .btn-restart:hover{background:var(--ink);color:var(--paper);}
+  @media(max-width:600px){.cover-ornament{display:none;}.primary-card{padding:32px 24px;}.blindspot-section,.combo-section,.ai-section,.readiness-section,.invito-section{padding:28px 20px;}}
+</style>
+</head>
+<body>
+
+<div id="cover"><div class="container">
+  <div class="cover-label">Anatomia del Lancio — In coppia</div>
+  <h1 class="cover-title" id="titolo" style="margin-bottom:32px"></h1>
+  <p class="cover-body" id="intro"></p>
+  <div id="avvio"></div>
+</div></div>
+
+<div id="quiz"><div class="progress-bar" id="progressBar"></div><div class="container">
+  <div class="q-counter"><span id="qNum"></span><div class="q-counter-line"></div></div>
+  <div id="domanda"></div>
+</div></div>
+
+<div id="results"><div class="container" id="esito"></div></div>
+
+<script src="coppia.js"></script>
+<script>
+const io=leggiCoppia(location.hash);
+const nome=io&&io.nome||SENZA_NOME;
+// Il nome arriva dal link: va sempre inserito come testo, mai come HTML.
+const esc=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const conNome=t=>esc(t.replace(/\{N\}/g,()=>nome));
+const $=id=>document.getElementById(id);
+let scelte=[], corrente=0;
+
+function copertina(){
+  if(!io){
+    $('titolo').textContent='Link incompleto';
+    $('intro').textContent='Chiedi di rimandarti il link, oppure fai il test su di te.';
+    $('avvio').innerHTML='<a class="btn-start" href="index.html"><span>→ Vai al test</span></a>';
+    return;
+  }
+  $('titolo').innerHTML=conNome(io.nome?'Che cosa spinge {N}?':'Che cosa spinge questa persona?');
+  $('intro').innerHTML=conNome('Il test chiede a {N} perché vuole lanciare una campagna di crowdfunding. Adesso tocca a te: sette domande, senza risposte giuste. Scegli quello che vedi, non quello che speri. Alla fine confronti il tuo sguardo con le sue risposte.');
+  $('avvio').innerHTML='<button class="btn-start" onclick="inizia()"><span>→ Inizia</span></button>';
+}
+function inizia(){scelte=[];corrente=0;$('cover').style.display='none';$('results').style.display='none';$('quiz').style.display='block';mostra();}
+function mostra(){
+  const q=DOMANDE_COPPIA[corrente], n=DOMANDE_COPPIA.length;
+  $('qNum').textContent=(corrente+1)+' / '+n;
+  $('progressBar').style.width=(corrente/n*100)+'%';
+  $('domanda').innerHTML='<div class="question-block active"><h2 class="q-text">'+conNome(q.text)+'</h2><div class="options">'+
+    q.options.map((o,i)=>'<button class="option'+(scelte[corrente]===i?' selected':'')+'" onclick="scegli('+i+')"><span class="opt-letter">'+'ABCDEF'[i]+'</span><span class="opt-text">'+conNome(o.text)+'</span></button>').join('')+
+    '</div><div class="q-nav"><button class="btn-nav" onclick="indietro()" '+(corrente?'':'disabled')+'>← Indietro</button></div></div>';
+  window.scrollTo(0,0);
+}
+function indietro(){if(corrente){corrente--;mostra();}}
+function scegli(i){scelte[corrente]=i;if(++corrente<DOMANDE_COPPIA.length)mostra();else esito();}
+
+function messaggioRitorno(sguardo,d){
+  const righe=['Ho risposto al test su di te.','Io vedo: '+NOMI_MOTORI[sguardo[0]]+'. Dalle tue risposte: '+NOMI_MOTORI[io.primario]+'.',DISTANZE[d].titolo+'.'];
+  if(d!=='arriva')righe.push('Per farlo vedere di più: '+DA_MOSTRARE[io.primario]);
+  righe.push('Una domanda per te: '+DA_CHIEDERE[io.primario]);
+  return righe.join('\n');
+}
+function esito(){
+  const sguardo=calcolaSguardo(scelte), d=distanza(io,sguardo);
+  $('quiz').style.display='none';$('results').style.display='block';
+  $('esito').innerHTML='<div class="result-label">Due sguardi a confronto</div><h2 class="result-title">'+DISTANZE[d].titolo+'</h2>'+
+    '<p class="result-intro">'+conNome(DISTANZE[d].testo)+'</p>'+
+    '<div class="combo-section"><div class="combo-label">Quello che vedi tu</div><h3 class="combo-title">'+NOMI_MOTORI[sguardo[0]]+'</h3></div>'+
+    '<div class="combo-section"><div class="combo-label">'+conNome(io.nome?'Le risposte di {N}':'Le sue risposte')+'</div><h3 class="combo-title">'+NOMI_MOTORI[io.primario]+'</h3><p class="combo-text">Subito dopo: '+NOMI_MOTORI[io.secondario]+'.</p></div>'+
+    '<div class="ai-section"><div class="ai-label">Parlatene</div><h3 class="ai-title">'+esc(DA_CHIEDERE[io.primario])+'</h3><div class="ai-body"><p>'+conNome(io.nome?'È la domanda da fare a {N} la prossima volta che vi sentite.':'È la domanda da fare la prossima volta che vi sentite.')+'</p></div></div>'+
+    '<div class="invito-section"><h3 class="invito-title">Fai sapere che cosa hai visto</h3><p class="invito-text">Il tuo risultato non viene inviato da solo: puoi mandarlo tu.</p>'+
+    '<button class="btn-start" id="wa"><span>→ Manda su WhatsApp</span></button><p class="invito-alt"><button class="btn-copia" id="cp">Copia il messaggio</button></p></div>'+
+    '<p class="result-intro">Hai anche tu un progetto nel cassetto? <a class="btn-copia" href="index.html">Fai il test su di te</a></p>';
+  const m=messaggioRitorno(sguardo,d);
+  $('wa').onclick=()=>window.open('https://wa.me/?text='+encodeURIComponent(m),'_blank','noopener');
+  $('cp').onclick=e=>copiaTesto(e.currentTarget,m);
+  window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',()=>location.reload());
+copertina();
+</script>
+</body>
+</html>

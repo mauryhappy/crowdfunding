@@ -100,6 +100,7 @@
   .invito-text{font-size:15px;line-height:1.8;color:var(--slate);margin-bottom:28px;}
   .invito-section .btn-start{text-decoration:none;}
   .invito-alt{font-size:13px;line-height:1.7;color:var(--slate);margin-top:20px;overflow-wrap:anywhere;}
+  .coppia-nome{display:block;width:100%;max-width:320px;padding:14px;margin:8px 0 20px;border:1px solid var(--slate);background:var(--paper);font-family:'DM Sans',sans-serif;font-size:16px;color:var(--ink);}
   .btn-copia{background:none;border:none;padding:0;font:inherit;color:var(--rust);text-decoration:underline;cursor:pointer;}
   .btn-restart{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;padding:16px 32px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:all 0.3s ease;}
   .btn-restart:hover{background:var(--ink);color:var(--paper);}
@@ -135,6 +136,7 @@
 <script src="prontezza.js"></script>
 <script src="analisi.js"></script>
 <script src="contatto.js"></script>
+<script src="coppia.js"></script>
 <script>
 const MOTIVES={
   V:{name:"Visione",symbol:"◈",desc:"Lanci una campagna perché hai qualcosa da dire al mondo — un'idea, un progetto, un cambiamento. Il finanziamento è un mezzo; ciò che ti muove è la necessità di portare all'esistenza qualcosa che ancora non c'è.",blindspot:"Rischi di sottovalutare la comunicazione verso chi non condivide già la tua visione. Non basta che l'idea sia buona — devi renderla comprensibile a chi non è ancora dentro."},
@@ -267,6 +269,7 @@ function showResults(){
     buildReadiness(answers)+buildCombo(sorted,total)+
     '<div class="ai-section"><div class="ai-label">Analisi</div><h3 class="ai-title">Una lettura del tuo profilo</h3><div class="ai-body">'+buildAnalisi(sorted,calcReadiness(answers))+'</div></div>'+
     buildInvito(datiInvito(sorted,calcReadiness(answers)))+
+    buildCoppia(sorted[0][0],sorted[1][0])+
     '<button class="btn-restart" onclick="restart()">← Rifai il test</button>';
   setTimeout(()=>{document.querySelectorAll('.motive-bar-fill,.readiness-bar-fill').forEach(b=>{b.style.width=b.dataset.width+'%';});},200);
   window.scrollTo({top:0,behavior:'smooth'});
