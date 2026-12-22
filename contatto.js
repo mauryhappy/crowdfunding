@@ -1,7 +1,7 @@
 // INVITO FINALE — usato da index.html
 // Scrivi tra gli apici l'indirizzo a cui ricevere le email: sarà visibile a chiunque apra la pagina.
 // Finché è vuoto, l'invito non compare nei risultati.
-const EMAIL_CONTATTO = '';
+const EMAIL_CONTATTO = 'test@scuoladicrowdfunding.it';
 
 const INVITO = {
   etichetta: `Il passo successivo`,
