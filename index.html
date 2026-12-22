@@ -104,11 +104,6 @@
   .ai-body{font-size:15px;line-height:1.8;color:var(--slate);font-weight:300;}
   .ai-body p{margin-bottom:14px;}
   .ai-body p:last-child{margin-bottom:0;}
-  .ai-loading{display:flex;align-items:center;gap:12px;font-family:'DM Mono',monospace;font-size:11px;color:var(--slate);letter-spacing:0.1em;}
-  .ai-dot{width:6px;height:6px;border-radius:50%;background:var(--rust);animation:pulse 1.2s ease-in-out infinite;}
-  .ai-dot:nth-child(2){animation-delay:0.2s;}
-  .ai-dot:nth-child(3){animation-delay:0.4s;}
-  @keyframes pulse{0%,100%{opacity:0.2;transform:scale(0.8);}50%{opacity:1;transform:scale(1);}}
   .btn-restart{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:0.2em;text-transform:uppercase;padding:16px 32px;border:1px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer;transition:all 0.3s ease;}
   .btn-restart:hover{background:var(--ink);color:var(--paper);}
   @media(max-width:600px){.cover-ornament{display:none;}.primary-card{padding:32px 24px;}.blindspot-section,.combo-section,.ai-section,.readiness-section{padding:28px 20px;}}
@@ -151,6 +146,7 @@
 <!-- RESULTS -->
 <div id="results"><div class="container" id="resultsContent"></div></div>
 
+<script src="analisi.js"></script>
 <script>
 // ← CAMBIA QUESTA PASSWORD
 const PASSWORD = 'ilmiolancio2025';
@@ -300,27 +296,15 @@ function showResults(){
     '<div class="motive-map">'+sorted.map(([k,v])=>{const m=MOTIVES[k];const pct=total>0?Math.round(v/total*100):0;return'<div class="motive-item"><div class="motive-header"><span class="motive-name">'+m.symbol+' '+m.name+'</span><span class="motive-score">'+pct+'%</span></div><div class="motive-bar-bg"><div class="motive-bar-fill" data-width="'+pct+'"></div></div><div class="motive-desc">'+m.desc+'</div></div>';}).join('')+'</div>'+
     '<div class="blindspot-section"><div class="blindspot-label">Punto cieco</div><h3 class="blindspot-title">Il lato nascosto di «'+pm.name+'»</h3><p class="blindspot-text">'+pm.blindspot+'</p></div>'+
     buildReadiness(answers)+buildCombo(sorted,total)+
-    '<div class="ai-section"><div class="ai-label">Analisi — Claude</div><h3 class="ai-title">Una lettura del tuo profilo</h3><div class="ai-body" id="aiBody"><div class="ai-loading"><div class="ai-dot"></div><div class="ai-dot"></div><div class="ai-dot"></div><span>Elaborazione in corso…</span></div></div></div>'+
+    '<div class="ai-section"><div class="ai-label">Analisi</div><h3 class="ai-title">Una lettura del tuo profilo</h3><div class="ai-body">'+buildAnalisi(sorted,calcReadiness(answers))+'</div></div>'+
     '<button class="btn-restart" onclick="restart()">← Rifai il test</button>';
   setTimeout(()=>{document.querySelectorAll('.motive-bar-fill,.readiness-bar-fill').forEach(b=>{b.style.width=b.dataset.width+'%';});},200);
   window.scrollTo({top:0,behavior:'smooth'});
-  fetchAIAnalysis(sorted,total,calcReadiness(answers));
 }
 
-async function fetchAIAnalysis(sorted,total,readiness){
-  const top=sorted.slice(0,3).map(([k,v])=>MOTIVES[k].name+' ('+(total>0?Math.round(v/total*100):0)+'%)').join(', ');
-  const primary=MOTIVES[sorted[0][0]].name, secondary=MOTIVES[sorted[1][0]].name;
-  const lv=RL.find(l=>readiness>=l.min&&readiness<=l.max);
-  const prompt='Sei un consulente esperto di crowdfunding e psicologia della motivazione.\nAnalizza questo profilo di una persona che sta valutando di lanciare una campagna di crowdfunding:\n\n- Motore primario: '+primary+'\n- Motore secondario: '+secondary+'\n- Top 3 motori: '+top+'\n- Punteggio di prontezza al lancio: '+readiness+'/100 ('+(lv?.tag)+')\n\nScrivi un\'analisi personale e diretta in italiano, in 3 paragrafi brevi (max 4 righe ciascuno).\nTono: lucido, empatico, senza retorica motivazionale.\nStruttura:\n1. Cosa rivela questa combinazione di motori su come questa persona si avvicina al lancio\n2. La tensione o il rischio specifico da tenere d\'occhio dato il profilo\n3. Una domanda concreta da porsi prima di iniziare la campagna\n\nNon usare elenchi, titoli o grassetti. Solo testo fluido.';
-  try{
-    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,messages:[{role:'user',content:prompt}]})});
-    const data=await res.json();
-    const text=data.content?.map(b=>b.text||'').join('')||'';
-    const paras=text.trim().split(/\n+/).filter(p=>p.trim());
-    document.getElementById('aiBody').innerHTML=paras.map(p=>'<p>'+p+'</p>').join('');
-  }catch(e){
-    document.getElementById('aiBody').innerHTML='<p style="color:var(--rust);font-family:\'DM Mono\',monospace;font-size:12px;">Analisi non disponibile in questo momento.</p>';
-  }
+function buildAnalisi(sorted,readiness){
+  const lv=RL.find(l=>readiness>=l.min&&readiness<=l.max)||RL[0];
+  return componiAnalisi(sorted[0][0],sorted[1][0],lv.tag).map(p=>'<p>'+p+'</p>').join('');
 }
 
 function restart(){
